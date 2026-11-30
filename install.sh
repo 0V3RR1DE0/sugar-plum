@@ -354,27 +354,41 @@ p.write_text("\n".join(rows).rstrip("\n") + "\n")
 PY
   fi
 
-  # Native KDE Spectacle shortcuts: Print region, Shift+Print full,
-  # Alt+Print active window. The helper script is optional.
-  kwriteconfig6 --file kglobalshortcutsrc --group services --group org.kde.spectacle.desktop --key _launch none
-  kwriteconfig6 --file kglobalshortcutsrc --group services --group org.kde.spectacle.desktop --key RectangularRegionScreenShot Print
-  kwriteconfig6 --file kglobalshortcutsrc --group services --group org.kde.spectacle.desktop --key FullScreenScreenShot Shift+Print
-  kwriteconfig6 --file kglobalshortcutsrc --group services --group org.kde.spectacle.desktop --key ActiveWindowScreenShot Alt+Print
-  kwriteconfig6 --file kglobalshortcutsrc --group services --group org.kde.spectacle.desktop --key WindowUnderCursorScreenShot none
-  kwriteconfig6 --file kglobalshortcutsrc --group services --group org.kde.spectacle.desktop --key CurrentMonitorScreenShot none
-  have kbuildsycoca6 && kbuildsycoca6 --noincremental >/dev/null 2>&1 || true
-  # Best-effort live registration; a relogin still guarantees it.
-  if command -v gdbus >/dev/null 2>&1; then
-    gdbus call --session --dest org.kde.kglobalaccel --object-path /kglobalaccel \
-      --method org.kde.KGlobalAccel.setShortcut \
-      "['org.kde.spectacle.desktop', 'RectangularRegionScreenShot']" "[16777225]" 1 >/dev/null 2>&1 || true
-    gdbus call --session --dest org.kde.kglobalaccel --object-path /kglobalaccel \
-      --method org.kde.KGlobalAccel.setShortcut \
-      "['org.kde.spectacle.desktop', 'FullScreenScreenShot']" "[50331657]" 1 >/dev/null 2>&1 || true
-    gdbus call --session --dest org.kde.kglobalaccel --object-path /kglobalaccel \
-      --method org.kde.KGlobalAccel.setShortcut \
-      "['org.kde.spectacle.desktop', 'ActiveWindowScreenShot']" "[150994953]" 1 >/dev/null 2>&1 || true
+  # Native Spectacle defaults: a user-level desktop override removes Print
+  # from the "Launch Spectacle" action. That action's default also owns Print;
+  # without this, KGlobalAccel rejects the region binding and falls back to
+  # Meta+Shift+Print.
+  local spec_src="/usr/share/applications/org.kde.spectacle.desktop"
+  local spec_dst="$HOME/.local/share/applications/org.kde.spectacle.desktop"
+  if [ -f "$spec_src" ]; then
+    backup_once "$spec_dst"
+    mkdir -p "$(dirname "$spec_dst")"
+    python3 - "$spec_src" "$spec_dst" <<'PY'
+import sys
+src, dst = sys.argv[1:3]
+lines = open(src).read().splitlines()
+out, section = [], ''
+for line in lines:
+    if line.startswith('['):
+        section = line.strip()
+    if line.startswith('X-KDE-Shortcuts='):
+        if section == '[Desktop Entry]':
+            line = 'X-KDE-Shortcuts=Meta+Shift+S'
+        elif section == '[Desktop Action ActiveWindowScreenShot]':
+            line = 'X-KDE-Shortcuts=Alt+Print'
+        elif section == '[Desktop Action RectangularRegionScreenShot]':
+            line = 'X-KDE-Shortcuts=Print'
+    out.append(line)
+open(dst, 'w').write('\n'.join(out) + '\n')
+PY
+    track_new "$spec_dst" file
   fi
+  # The defaults come from the desktop override; clear the old "none" entries.
+  for key in FullScreenScreenShot ActiveWindowScreenShot WindowUnderCursorScreenShot RectangularRegionScreenShot CurrentMonitorScreenShot; do
+    kwriteconfig6 --file kglobalshortcutsrc --group services --group org.kde.spectacle.desktop --key "$key" --delete 2>/dev/null || true
+  done
+  kwriteconfig6 --file kglobalshortcutsrc --group services --group org.kde.spectacle.desktop --key _launch none
+  have kbuildsycoca6 && kbuildsycoca6 --noincremental >/dev/null 2>&1 || true
   ok "native Spectacle shortcuts + 7z actions (relogin guarantees activation)"
 }
 
