@@ -1,25 +1,37 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" version="1.1">
  <defs>
   <linearGradient id="firefox-bg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
-   <stop stop-color="#e6c3ff"/>
+   <stop stop-color="#c8b6e2"/>
    <stop offset="1" stop-color="#ffb3d9"/>
   </linearGradient>
-  <linearGradient id="firefox-flame" x1="20" y1="12" x2="46" y2="54" gradientUnits="userSpaceOnUse">
-   <stop stop-color="#c8b6e2"/>
-   <stop offset=".55" stop-color="#ffb3d9"/>
-   <stop offset="1" stop-color="#f7e1b5"/>
+  <linearGradient id="firefox-globe" x1="16" y1="18" x2="48" y2="52" gradientUnits="userSpaceOnUse">
+   <stop stop-color="#aec6ff"/>
+   <stop offset="1" stop-color="#b8e6e6"/>
   </linearGradient>
-  <linearGradient id="firefox-inner" x1="28" y1="28" x2="38" y2="48" gradientUnits="userSpaceOnUse">
-   <stop stop-color="#f7e1b5"/>
+  <linearGradient id="firefox-fur" x1="16" y1="14" x2="48" y2="50" gradientUnits="userSpaceOnUse">
+   <stop stop-color="#ffb3d9"/>
+   <stop offset="1" stop-color="#e6c3ff"/>
+  </linearGradient>
+  <linearGradient id="firefox-tail" x1="40" y1="28" x2="57" y2="46" gradientUnits="userSpaceOnUse">
+   <stop stop-color="#e6c3ff"/>
    <stop offset="1" stop-color="#ffb3d9"/>
   </linearGradient>
  </defs>
  <path style="opacity:.2" d="M 11,6 H 53 A 7,6.87 0 0 1 60,12.88 V 54.12 A 7,6.87 0 0 1 53,61 H 11 A 7,6.87 0 0 1 4,54.12 V 12.88 A 7,6.87 0 0 1 11,6 Z"/>
  <path style="fill:url(#firefox-bg)" d="M 11,4 H 53 A 7,7 0 0 1 60,11 V 53 A 7,7 0 0 1 53,60 H 11 A 7,7 0 0 1 4,53 V 11 A 7,7 0 0 1 11,4 Z"/>
- <path d="M 32,8 C 33,17 44,21 44,32 C 44,42 39,49 32,53 C 25,49 20,42 20,32 C 20,25 24,20 28,16 C 26,22 27,27 31,30 C 29,23 31,16 32,8 Z" fill="url(#firefox-flame)" stroke="#1e1e2e" stroke-opacity=".18" stroke-width="1"/>
- <path d="M 32,26 C 35,32 38,35 38,40 C 38,46 35,49 32,51 C 29,49 26,46 26,40 C 26,35 29,32 32,26 Z" fill="url(#firefox-inner)"/>
- <circle cx="32" cy="38" r="9" fill="#1e1e2e"/>
- <path d="M 23,38 H 41 M 32,29 C 29,32 29,44 32,47 M 32,29 C 35,32 35,44 32,47" fill="none" stroke="#b8e6e6" stroke-width="1.1" stroke-opacity=".9"/>
+ <circle cx="32" cy="35" r="18" fill="url(#firefox-globe)" stroke="#1e1e2e" stroke-opacity=".14" stroke-width="1"/>
+ <path d="M 14,35 H 50 M 32,17 C 27,23 27,47 32,53 M 32,17 C 37,23 37,47 32,53 M 18,27 C 25,31 39,31 46,27 M 18,43 C 25,39 39,39 46,43" fill="none" stroke="#ede6f5" stroke-opacity=".55" stroke-width="1"/>
+ <path d="M 44,46 C 52,48 57,42 56,34 C 54,38 51,41 46,42 C 50,38 51,33 49,29 C 48,36 44,41 40,43 Z" fill="url(#firefox-tail)" stroke="#1e1e2e" stroke-opacity=".15" stroke-width="1"/>
+ <path d="M 16,24 L 18,11 L 28,20 C 30,18 34,18 36,20 L 46,11 L 48,24 C 52,30 51,41 45,46 C 39,51 25,51 19,46 C 13,41 12,30 16,24 Z" fill="url(#firefox-fur)" stroke="#1e1e2e" stroke-opacity=".18" stroke-width="1"/>
+ <path d="M 20,16 L 21,23 L 26,20 Z M 44,16 L 43,23 L 38,20 Z" fill="#c8b6e2" opacity=".85"/>
+ <path d="M 32,20 C 29,24 29,30 32,33 C 35,30 35,24 32,20 Z" fill="#ede6f5" opacity=".65"/>
+ <ellipse cx="32" cy="40" rx="10" ry="7.5" fill="#f7e1b5"/>
+ <ellipse cx="25" cy="32" rx="2.2" ry="3.2" fill="#1e1e2e"/>
+ <ellipse cx="39" cy="32" rx="2.2" ry="3.2" fill="#1e1e2e"/>
+ <circle cx="25.8" cy="31.2" r=".8" fill="#ffffff" opacity=".85"/>
+ <circle cx="39.8" cy="31.2" r=".8" fill="#ffffff" opacity=".85"/>
+ <path d="M 29,37 Q 32,36 35,37 L 32,40 Z" fill="#1e1e2e"/>
+ <path d="M 32,40 V 43 M 32,43 C 30,45 27,45 26,43 M 32,43 C 34,45 37,45 38,43" fill="none" stroke="#1e1e2e" stroke-width="1" stroke-linecap="round"/>
  <path style="fill:#ffffff;opacity:.22" d="M 11,4 H 53 A 7,7 0 0 1 60,11 V 12 A 7,7 0 0 0 53,5 H 11 A 7,7 0 0 0 4,12 V 11 A 7,7 0 0 1 11,4 Z"/>
  <path d="M 49,8 50.6,12.4 55,14 50.6,15.6 49,20 47.4,15.6 43,14 47.4,12.4 Z" fill="#f7e1b5" stroke="#1e1e2e" stroke-opacity=".2" stroke-width=".8"/>
 </svg>
