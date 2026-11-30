@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" version="1.1">
+ <defs>
+  <linearGradient id="chromium-bg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+   <stop stop-color="#c8b6e2"/>
+   <stop offset="1" stop-color="#aec6ff"/>
+  </linearGradient>
+  <linearGradient id="chromium-core" x1="24" y1="22" x2="40" y2="42" gradientUnits="userSpaceOnUse">
+   <stop stop-color="#ffb3d9"/>
+   <stop offset=".55" stop-color="#e6c3ff"/>
+   <stop offset="1" stop-color="#b8e6e6"/>
+  </linearGradient>
+ </defs>
+ <path style="opacity:.2" d="M 11,6 H 53 A 7,6.87 0 0 1 60,12.88 V 54.12 A 7,6.87 0 0 1 53,61 H 11 A 7,6.87 0 0 1 4,54.12 V 12.88 A 7,6.87 0 0 1 11,6 Z"/>
+ <path style="fill:url(#chromium-bg)" d="M 11,4 H 53 A 7,7 0 0 1 60,11 V 53 A 7,7 0 0 1 53,60 H 11 A 7,7 0 0 1 4,53 V 11 A 7,7 0 0 1 11,4 Z"/>
+ <circle cx="32" cy="33" r="19" fill="#1e1e2e" opacity=".16"/>
+ <circle cx="32" cy="32" r="19" fill="none" stroke="#1e1e2e" stroke-opacity=".24" stroke-width="7"/>
+ <path d="M 32,13 A 19,19 0 0 1 48.45,22.5" fill="none" stroke="#ffb3d9" stroke-width="7" stroke-linecap="round"/>
+ <path d="M 48.45,22.5 A 19,19 0 0 1 32,51" fill="none" stroke="#b8e6e6" stroke-width="7" stroke-linecap="round"/>
+ <path d="M 32,51 A 19,19 0 0 1 15.55,41.5" fill="none" stroke="#f7e1b5" stroke-width="7" stroke-linecap="round"/>
+ <path d="M 15.55,41.5 A 19,19 0 0 1 32,13" fill="none" stroke="#e6c3ff" stroke-width="7" stroke-linecap="round"/>
+ <circle cx="32" cy="32" r="10" fill="#1e1e2e"/>
+ <circle cx="32" cy="32" r="7" fill="url(#chromium-core)"/>
+ <path style="fill:#ffffff;opacity:.22" d="M 11,4 H 53 A 7,7 0 0 1 60,11 V 12 A 7,7 0 0 0 53,5 H 11 A 7,7 0 0 0 4,12 V 11 A 7,7 0 0 1 11,4 Z"/>
+ <path d="M 49,8 50.6,12.4 55,14 50.6,15.6 49,20 47.4,15.6 43,14 47.4,12.4 Z" fill="#f7e1b5" stroke="#1e1e2e" stroke-opacity=".2" stroke-width=".8"/>
+</svg>

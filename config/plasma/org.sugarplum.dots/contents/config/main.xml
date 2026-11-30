@@ -7,7 +7,8 @@
   <group name="General">
     <entry name="Launchers" type="StringList">
       <label>Pinned applications</label>
-      <default>applications:systemsettings.desktop,applications:org.kde.dolphin.desktop,applications:codium.desktop,applications:com.mitchellh.ghostty.desktop,applications:app.zen_browser.zen.desktop,applications:spotify-launcher.desktop,applications:obsidian.desktop</default>
+      <!-- Start empty: never force someone else's pinned apps. -->
+      <default></default>
     </entry>
   </group>
 </kcfg>

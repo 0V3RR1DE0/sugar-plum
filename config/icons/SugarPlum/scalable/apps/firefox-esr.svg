@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" version="1.1">
+ <defs>
+  <linearGradient id="firefox-bg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+   <stop stop-color="#e6c3ff"/>
+   <stop offset="1" stop-color="#ffb3d9"/>
+  </linearGradient>
+  <linearGradient id="firefox-flame" x1="20" y1="12" x2="46" y2="54" gradientUnits="userSpaceOnUse">
+   <stop stop-color="#c8b6e2"/>
+   <stop offset=".55" stop-color="#ffb3d9"/>
+   <stop offset="1" stop-color="#f7e1b5"/>
+  </linearGradient>
+  <linearGradient id="firefox-inner" x1="28" y1="28" x2="38" y2="48" gradientUnits="userSpaceOnUse">
+   <stop stop-color="#f7e1b5"/>
+   <stop offset="1" stop-color="#ffb3d9"/>
+  </linearGradient>
+ </defs>
+ <path style="opacity:.2" d="M 11,6 H 53 A 7,6.87 0 0 1 60,12.88 V 54.12 A 7,6.87 0 0 1 53,61 H 11 A 7,6.87 0 0 1 4,54.12 V 12.88 A 7,6.87 0 0 1 11,6 Z"/>
+ <path style="fill:url(#firefox-bg)" d="M 11,4 H 53 A 7,7 0 0 1 60,11 V 53 A 7,7 0 0 1 53,60 H 11 A 7,7 0 0 1 4,53 V 11 A 7,7 0 0 1 11,4 Z"/>
+ <path d="M 32,8 C 33,17 44,21 44,32 C 44,42 39,49 32,53 C 25,49 20,42 20,32 C 20,25 24,20 28,16 C 26,22 27,27 31,30 C 29,23 31,16 32,8 Z" fill="url(#firefox-flame)" stroke="#1e1e2e" stroke-opacity=".18" stroke-width="1"/>
+ <path d="M 32,26 C 35,32 38,35 38,40 C 38,46 35,49 32,51 C 29,49 26,46 26,40 C 26,35 29,32 32,26 Z" fill="url(#firefox-inner)"/>
+ <circle cx="32" cy="38" r="9" fill="#1e1e2e"/>
+ <path d="M 23,38 H 41 M 32,29 C 29,32 29,44 32,47 M 32,29 C 35,32 35,44 32,47" fill="none" stroke="#b8e6e6" stroke-width="1.1" stroke-opacity=".9"/>
+ <path style="fill:#ffffff;opacity:.22" d="M 11,4 H 53 A 7,7 0 0 1 60,11 V 12 A 7,7 0 0 0 53,5 H 11 A 7,7 0 0 0 4,12 V 11 A 7,7 0 0 1 11,4 Z"/>
+ <path d="M 49,8 50.6,12.4 55,14 50.6,15.6 49,20 47.4,15.6 43,14 47.4,12.4 Z" fill="#f7e1b5" stroke="#1e1e2e" stroke-opacity=".2" stroke-width=".8"/>
+</svg>

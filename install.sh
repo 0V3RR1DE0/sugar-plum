@@ -225,7 +225,8 @@ install_cursor() {
 
 apply_kde() {
   local f
-  for f in kdeglobals kwinrc plasmashellrc plasma-org.kde.plasma.desktop-appletsrc kglobalshortcutsrc; do
+  # The panel layout is opt-in; only back up what the theme itself changes.
+  for f in kdeglobals kwinrc kglobalshortcutsrc; do
     backup_once "$HOME/.config/$f"
   done
 
@@ -321,40 +322,68 @@ apply_scripts() {
     chmod 755 "$dest"
     track_new "$dest" file
   done
-  for f in "$REPO"/config/applications/*.desktop; do
-    dest="$HOME/.local/share/applications/$(basename "$f")"
-    backup_once "$dest"
-    sed "s|@BIN@|$HOME/.local/bin/sugar-screenshot|g" "$f" > "$dest"
-    track_new "$dest" file
+  # Retire the old custom screenshot command shortcuts. The helper script
+  # remains available manually, but the default keys are native Spectacle.
+  local legacy
+  for legacy in sugar-screenshot-region.desktop sugar-screenshot-full.desktop sugar-screenshot-window.desktop; do
+    rm -f "$HOME/.local/share/applications/$legacy"
+    kwriteconfig6 --file kglobalshortcutsrc --group services --group "$legacy" --key _launch --delete || true
   done
+  if [ -f "$HOME/.config/kglobalshortcutsrc" ]; then
+    python3 - "$HOME/.config/kglobalshortcutsrc" <<'PY'
+import pathlib, sys
+p = pathlib.Path(sys.argv[1])
+out, skip = [], False
+for line in p.read_text().splitlines():
+    if line.startswith("[services][sugar-screenshot-") and line.endswith(".desktop]"):
+        skip = True
+        continue
+    if skip and line.startswith("["):
+        skip = False
+    if not skip:
+        out.append(line)
+p.write_text("\n".join(out).rstrip("\n") + "\n")
+PY
+  fi
+  if [ -f "$NEW" ]; then
+    python3 - "$NEW" <<'PY'
+import pathlib, sys
+p = pathlib.Path(sys.argv[1])
+rows = [line for line in p.read_text().splitlines() if "sugar-screenshot-" not in line]
+p.write_text("\n".join(rows).rstrip("\n") + "\n")
+PY
+  fi
 
-  # Use KConfig instead of rewriting the whole file with configparser.
-  # Keep Spectacle's native region action as a fallback on a different chord.
+  # Native KDE Spectacle shortcuts: Print region, Shift+Print full,
+  # Alt+Print active window. The helper script is optional.
   kwriteconfig6 --file kglobalshortcutsrc --group services --group org.kde.spectacle.desktop --key _launch none
-  kwriteconfig6 --file kglobalshortcutsrc --group services --group org.kde.spectacle.desktop --key RectangularRegionScreenShot "Meta+Shift+Print"
-  while IFS='|' read -r file key default label; do
-    kwriteconfig6 --file kglobalshortcutsrc --group services --group "$file" --key _launch "$key,$default,$label"
-  done <<'EOF'
-sugar-screenshot-region.desktop|Print|Print|Sugar Screenshot (Region)
-sugar-screenshot-full.desktop|Shift+Print|Shift+Print|Sugar Screenshot (Full Screen)
-sugar-screenshot-window.desktop|Alt+Print|Alt+Print|Sugar Screenshot (Window)
-EOF
+  kwriteconfig6 --file kglobalshortcutsrc --group services --group org.kde.spectacle.desktop --key RectangularRegionScreenShot Print
+  kwriteconfig6 --file kglobalshortcutsrc --group services --group org.kde.spectacle.desktop --key FullScreenScreenShot Shift+Print
+  kwriteconfig6 --file kglobalshortcutsrc --group services --group org.kde.spectacle.desktop --key ActiveWindowScreenShot Alt+Print
+  kwriteconfig6 --file kglobalshortcutsrc --group services --group org.kde.spectacle.desktop --key WindowUnderCursorScreenShot none
+  kwriteconfig6 --file kglobalshortcutsrc --group services --group org.kde.spectacle.desktop --key CurrentMonitorScreenShot none
   have kbuildsycoca6 && kbuildsycoca6 --noincremental >/dev/null 2>&1 || true
   # Best-effort live registration; a relogin still guarantees it.
   if command -v gdbus >/dev/null 2>&1; then
     gdbus call --session --dest org.kde.kglobalaccel --object-path /kglobalaccel \
       --method org.kde.KGlobalAccel.setShortcut \
-      "['org.kde.spectacle.desktop', 'RectangularRegionScreenShot']" "[318767113]" 1 >/dev/null 2>&1 || true
+      "['org.kde.spectacle.desktop', 'RectangularRegionScreenShot']" "[16777225]" 1 >/dev/null 2>&1 || true
     gdbus call --session --dest org.kde.kglobalaccel --object-path /kglobalaccel \
       --method org.kde.KGlobalAccel.setShortcut \
-      "['sugar-screenshot-region.desktop', '_launch']" "[16777225]" 1 >/dev/null 2>&1 || true
+      "['org.kde.spectacle.desktop', 'FullScreenScreenShot']" "[50331657]" 1 >/dev/null 2>&1 || true
+    gdbus call --session --dest org.kde.kglobalaccel --object-path /kglobalaccel \
+      --method org.kde.KGlobalAccel.setShortcut \
+      "['org.kde.spectacle.desktop', 'ActiveWindowScreenShot']" "[150994953]" 1 >/dev/null 2>&1 || true
   fi
-  ok "screenshot + 7z actions, shortcuts (relogin guarantees activation)"
+  ok "native Spectacle shortcuts + 7z actions (relogin guarantees activation)"
 }
 
 apply_panel() {
   local applet="$LIBEXEC/plasma/plasmoids/org.sugarplum.dots"
   link_file "$REPO/config/plasma/org.sugarplum.dots" "$applet"
+
+  # The taskbar is part of the rice; only the pinned-app list is never forced.
+  backup_once "$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc"
 
   if ! pgrep -x plasmashell >/dev/null 2>&1; then
     warn "plasmashell is not running; skipping panel surgery"
@@ -510,6 +539,7 @@ status() {
   printf '%-38s %s\n' "font" "$(kreadconfig6 --file kdeglobals --group General --key font 2>/dev/null || true)"
   printf '%-38s %s\n' "bat theme" "$(bat --list-themes 2>/dev/null | grep -Fqx 'Sugar Plum' && echo ok || echo missing)"
   printf '%-38s %s\n' "wallpaper plugins" "$(grep '^wallpaperplugin=' "$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc" 2>/dev/null | cut -d= -f2 | sort -u | tr '\n' ' ' || true)"
+  printf '%-38s %s\n' "panel layout" "$(grep -q '^plugin=org.sugarplum.dots$' "$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc" 2>/dev/null && echo 'Sugar Dots' || echo 'untouched')"
   printf '%-38s %s\n' "system step" "$([ -e "$REPO/state/system-applied" ] && echo applied || echo 'not applied (needs sudo)')"
 }
 
@@ -582,7 +612,7 @@ PY
 }
 
 case "${1:-apply}" in
-  apply|--apply)
+  apply|--apply|panel|--panel)
     apply_kde
     apply_shells
     "$REPO/bin/desktop-icons" apply || warn "desktop icon pass skipped"
@@ -590,7 +620,7 @@ case "${1:-apply}" in
     apply_wallpaper
     apply_scripts
     ok "Sugar Plum applied"
-    warn "log out/in to activate the screenshot shortcuts"
+    warn "log out/in to activate the native Spectacle shortcuts"
     if [ -e "$REPO/state/system-applied" ]; then
       ok "login + Limine already applied (revert: sudo ./install.sh --system --revert)"
     else
@@ -614,9 +644,10 @@ case "${1:-apply}" in
   dry-run|--dry-run)
     echo "Would install: Nunito, satty, Papirus-Dark + candy folders"
     echo "Would apply: Catppuccin Mocha Pink, Sugar Plum colors, Nunito, IAX buttons, blur/glide"
-    echo "Would theme: Plasma, panel (3-dot tasks), Ghostty, Nu, fish, btop, bat, fzf/eza, Neovim, GTK"
-    echo "Would add: screenshot shortcuts, 7z GUI/menu, Aurora animated wallpaper, preview"
-    echo "Would NOT touch: login, Limine (use --system), packages, other users"
+    echo "Would theme: Plasma, Ghostty, Nu, fish, btop, bat, fzf/eza, Neovim, GTK"
+    echo "Would add: native Spectacle shortcuts, 7z GUI/menu, Aurora wallpaper, app icons"
+    echo "Would add: Sugar Dots taskbar (new installs start unpinned)"
+    echo "Would NOT add: pinned apps; login/Limine (use --system); packages; other users"
     ;;
   --revert)
     revert_all
@@ -631,9 +662,9 @@ case "${1:-apply}" in
     cat <<EOF
 Sugar Plum — reversible KDE rice
 
-  ./install.sh              apply user-level rice
+  ./install.sh              apply the rice (Sugar Dots starts unpinned)
   ./install.sh --update     pull (if a remote exists) and re-apply
-  ./install.sh --revert     restore originals, switch back to Breeze
+  ./install.sh --revert     restore your pre-rice files
   ./install.sh --status     show what is installed
   ./install.sh --dry-run    list what apply would do
   sudo ./install.sh --system            login wallpaper + Limine theme

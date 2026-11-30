@@ -6,8 +6,8 @@ that was already in the user's Nushell prompt.
 ## What it changes
 
 - **Plasma:** Catppuccin Mocha structure, a Sugar Plum colour scheme, Nunito 10,
-  Mignon pastel folder icons with a Papirus-Dark fallback, a full-width translucent taskbar, blur,
-  Glide and Magic Lamp.
+  Mignon pastel folder icons with a Papirus-Dark fallback, blur, Glide and Magic
+  Lamp. The Sugar Dots taskbar is part of the apply, but it starts empty.
 - **Window decoration:** a small QML decoration (`org.sugarplum.decoration`)
   with three inert pastel dots on the left and Breeze-style Minimize →
   Maximize → Close buttons on the right. KDE-decorated windows only; apps with
@@ -17,13 +17,15 @@ that was already in the user's Nushell prompt.
   its windows; hovering shows live window thumbnails with a click-to-focus
   list; middle-click closes. Drag a pinned icon to reorder it, right-click a
   task for the full task menu or to pin/unpin it, and icons auto-shrink to fit
-  the taskbar. The pinned list persists in the applet configuration.
+  the taskbar. New installs start with no pinned apps; existing pins are kept,
+  and your own list persists.
 - **Shells and CLI:** Ghostty frosted glass + Sugar Plum ANSI palette, Nushell
   env accents, fish `conf.d`, btop, bat, fzf, eza, fastfetch, LazyVim Catppuccin.
 - **Apps:** GTK gets Breeze-Dark + Sugar Plum icons + Papirus fallback + Nunito;
   Dolphin gets a 7-Zip submenu and Mignon pastel folder icons.
-- **Screenshots:** `Print` region, `Shift+Print` full screen, `Alt+Print` active
-  window → satty → clipboard + `~/Pictures/Screenshots`.
+- **Screenshots:** native Spectacle — `Print` region, `Shift+Print` full screen,
+  `Alt+Print` active window. The optional `sugar-screenshot` helper adds satty
+  annotation, clipboard and auto-save to `~/Pictures/Screenshots`.
 - **Wallpaper:** Sugar Plum Aurora, an animated dark-pastel blob/star wallpaper
   that reacts to the pointer and pauses for maximized windows. Login uses
   CachyOS `north.png`; Limine uses CachyOS `CachyOS_Moon.jpg`.
@@ -37,6 +39,10 @@ git clone https://github.com/0V3RR1DE0/sugar-plum.git ~/sugar-plum   # or copy t
 cd ~/sugar-plum
 ./install.sh
 ```
+
+The apply includes the Sugar Dots taskbar. New installs start with **no pinned
+apps**; existing Sugar Dots pins are kept. Pin what you want with right-click →
+Pin to Taskbar.
 
 Everything is user-level. It downloads Papirus, satty and the Catppuccin KDE
 theme. The Aurora cursor helper and the 7-Zip GUI need `cmake`, `g++`, Qt6
@@ -80,17 +86,17 @@ pkexec ~/sugar-plum/system/install-system.sh revert
 
 ## Known limits
 
-- The screenshot shortcuts become active after a logout/login (KGlobalAccel
-  reads `[services]` at session start). `Meta+Shift+Print` is the native
-  Spectacle region fallback; the rice's bindings are Print / Shift+Print /
-  Alt+Print.
+- The native Spectacle shortcuts become active after a logout/login
+  (KGlobalAccel reads `[services]` at session start): `Print` region,
+  `Shift+Print` full screen, `Alt+Print` active window. The optional
+  `sugar-screenshot` helper is not bound by default.
 - Plasma Login Manager 6.8 only exposes a wallpaper; the greeter remains Breeze.
 - Limine is text-based; the theme is wallpaper + terminal palette + branding.
 - Third-party KWin effects are deliberately avoided (NVIDIA Wayland stability).
 - Window titlebar dots: the QML decoration covers KDE-decorated windows. Apps
   that draw their own titlebar (OpenCode, Chromium, Zen, Electron) ignore KDE
   decorations, so their titlebar cannot be changed from here. Run
-  `./install.sh --revert` to return to stock Breeze.
+  `./install.sh --revert` to restore your pre-rice files.
 - Desktop icons are faded to 60% by `bin/desktop-icons`; shortcut arrows are
   hidden with a transparent theme emblem. If arrows return after an icon-theme
   change, rerun `./bin/desktop-icons apply`.
@@ -98,12 +104,15 @@ pkexec ~/sugar-plum/system/install-system.sh revert
   `rar` package is installed; extraction works with `unrar` and falls back to 7z.
 - The 7z quick actions open a Ghostty window for the live log and close on
   success; errors hold the window open. The GUI opens a styled PySide6 dialog.
+- New Sugar Dots installs start with no pinned apps; existing pins are kept.
+  The installer never adds a launcher list. Pin what you want with right-click
+  → Pin to Taskbar.
 - If a Plasma update changes the task-manager QML API, the Sugar Dots applet may
-  need a fix; `./install.sh --revert` returns to the stock taskbar.
+  need a fix; `./install.sh --revert` restores your pre-rice files.
 - Papirus-Dark's large sizes are shared with the `Papirus` base tree; the
-  installer keeps both in `~/.cache/sugar-plum/papirus`. The pink folder assets
-  are vendored in `assets/papirus-pink/` so a fresh install does not depend on
-  the 86 MB Catppuccin folder repo.
+  installer keeps both in `~/.local/share/sugar-plum/papirus`. The pink folder
+  assets are vendored in `assets/papirus-pink/` so a fresh install does not
+  depend on the 86 MB Catppuccin folder repo.
 
 ## Credits
 
